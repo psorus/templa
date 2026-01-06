@@ -23,12 +23,12 @@ num_epochs=200
 batch_size=8
 batch_count=1000
 validation_size=batch_count*batch_size//4
-save_path="models/beta/"
+save_path="models/01/"
 
 data_hyper={
     "feature_dim":[5,max_feature_dim],
     "delta":[-0.1,0.1],
-    "max_mean":5.0,
+    "max_mean":[2.0,5.0],
     "min_variance_scale":0.25,
     "max_variance_scale":2.0,
     "min_variance_uniformity":0.1,
@@ -42,7 +42,7 @@ os.makedirs(save_path, exist_ok=True)
 
 wandb.init(
     project="tmpla",
-    name="trainVbeta",
+    name="01",
     config={
         "learning_rate": learning_rate,
         "epochs": num_epochs,
@@ -60,16 +60,16 @@ wandb.init(
 
 
 model=create_model().to(device)
-optimizer = torch.optim.Adam(model.parameters(), lr=learning_rate)
+optimizer = torch.optim.AdamW(model.parameters(), lr=learning_rate)
 criterion = nn.CrossEntropyLoss()
 model.train()
 wandb.watch(model, log="all", log_freq=500)
 
-def prep_data(X,Xa):
+def prep_data(X,Xa, test_size=0.5):
     #indices=np.random.permutation(X.size(0))
     indices=torch.randperm(X.size(1))
 
-    train_ind, test_ind=train_test_split(indices, test_size=0.5, random_state=42)
+    train_ind, test_ind=train_test_split(indices, test_size=test_size, random_state=42)
     train_X, test_X= X[:,train_ind], X[:,test_ind]
 
     train=train_X

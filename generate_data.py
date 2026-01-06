@@ -45,6 +45,26 @@ def random_covariance(feature_dim, variance_scale, variance_uniformity):
     cov += jitter  # Add jitter for numerical stability
     return cov
 
+def random_covariance(feature_dim, variance_scale, variance_uniformity):
+    #their version, uniformity ignored
+    diag=torch.rand(feature_dim)*variance_scale
+    diag=torch.clamp(diag, min=1e-2)
+    cov=torch.diag(diag)
+    eigenv=torch.linalg.eigvalsh(cov)
+    #print(cov)
+    #print(eigenv)
+    #print(eigenv.min())
+    toadd=eigenv.min()
+    count=100
+    while count>0 and (toadd:=torch.linalg.eigvalsh(cov).min())<1e-5:
+        #print("loooop", torch.linalg.eigvalsh(cov).min())
+        cov = cov - 10*(toadd-1e-5)*torch.eye(feature_dim)
+        count-=1
+    if count<=0:
+        return random_covariance(feature_dim, variance_scale, variance_uniformity)
+    return cov
+
+
 def generate_random_gmm(max_components, feature_dim, device=None, max_mean=5.0, min_variance_scale=0.25,max_variance_scale=2.0, min_variance_uniformity=0.1,max_variance_uniformity=1.0):
     max_mean=lin_tuple(max_mean)
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu") if not device else device
@@ -202,6 +222,9 @@ def generate_dataset(samples,feature_dim,device=None,max_feature_dim=None,max_co
         feature_dim=max_feature_dim
 
     delta=lin_tuple(delta)
+    max_mean=lin_tuple(max_mean)
+    max_variance_scale=lin_tuple(max_variance_scale)
+    max_variance_uniformity=lin_tuple(max_variance_uniformity)
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu") if not device else device
     mixture=generate_random_gmm(max_components, feature_dim, device=device, max_mean=max_mean, min_variance_scale=min_variance_scale, max_variance_scale=max_variance_scale, min_variance_uniformity=min_variance_uniformity, max_variance_uniformity=max_variance_uniformity)
     X, border=generate_normal(samples, mixture, delta, device=device)
