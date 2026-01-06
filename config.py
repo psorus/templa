@@ -1,0 +1,22 @@
+emsize=256
+nhead=4
+nhid=512
+nlayers=4
+dropout=0.0
+seq_len=5000
+num_features=100
+style_encoder=None
+input_normalization=False
+n_out=2#guess
+decoder_dict={"standard": (None, n_out)}
+initializer=None
+efficient_eval_masking=True
+decoder_once_dict={}
+num_global_att_tokens=0
+model_extra_args={}
+num_R=500
+model_extra_args["model_para_dict"]={"num_R":num_R}
+
+max_feature_dim=num_features
+num_class=2
+preprocess_transform="quantile"# alternative: set to "none" for there to be no quantile transformation
